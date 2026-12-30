@@ -4,29 +4,29 @@
  * SPDX-License-Identifier: MIT
  *
  * splitkb.com Aurora Sofle - 7 layers, ported from the Elora Vial keymap.
+ * Layer numbers match the Elora and the F1 - F6 thumb keycaps (F1 = L1 ... F6 = L6).
  *
- * Thumb keys (outer to inner):
- *   left:  GUI  ALT  L6 (macros)  L4 (hold) / SPACE (tap)  L2 (hold) / ENTER (tap)
- *   right: L3 (hold) / ENTER (tap)  L5 (hold) / SPACE (tap)  SEL  RALT  RGUI
+ * Thumb keys:
+ *   left (outer to inner):  GUI  ALT  L5 (macros)  L3 (hold) / SPACE (tap)  L1 (hold) / ENTER (tap)
+ *   right (inner to outer): L2 (hold) / ENTER (tap)  L4 (hold) / SPACE (tap)  L6  RALT  RGUI
  *
  * Layers:
- *   L2 nav (ESDF arrows, home/end/page), L3 numpad + mirrored right-hand letters,
- *   L4 F-keys, L5 mirrored left-hand letters on the right hand, L6 macros/shortcuts.
- *   SEL (hold the right SEL thumb) holds BT profiles, RGB, F-keys, and &tog keys
- *   for L2-L6. Every non-base layer has &to BASE on its top-left key.
+ *   L1 mirrored right-hand letters + nav, L2 numpad, L3 F-keys + mouse buttons,
+ *   L4 mirrored left-hand letters on the right hand, L5 macros/shortcuts, L6 RGB + BT profiles.
  *
- * Not ported: mouse buttons/accel and pointer overrides (no pointing device),
- * tap-dance shift/caps, encoder key overrides, extra bottom-row keys.
+ * Not ported: mouse acceleration keys, and the Elora keys that the Sofle does not
+ * have (inner SHIFT/CTRL/ALT columns, the "<" and backslash thumb keys).
  */
 
 #include <behaviors.dtsi>
 #include <dt-bindings/zmk/keys.h>
 #include <dt-bindings/zmk/bt.h>
 #include <dt-bindings/zmk/ext_power.h>
+#include <dt-bindings/zmk/pointing.h>
 #include <dt-bindings/zmk/rgb.h>
 
 #define BASE 0
-#define SEL  1
+#define L1   1
 #define L2   2
 #define L3   3
 #define L4   4
@@ -38,6 +38,11 @@
     // chain-length = <6>;
     // chain-length = <35>; // Uncomment if using both per-key and underglow LEDs
     chain-length = <29>; // Uncomment if using only per-key LEDs.
+};
+
+/* Tap, then press and hold: repeat the tap key (Space, Enter), as QMK does. */
+&lt {
+    quick-tap-ms = <200>;
 };
 
 / {
@@ -52,12 +57,125 @@
         td7: td_digit_7 { compatible = "zmk,behavior-tap-dance"; #binding-cells = <0>; tapping-term-ms = <200>; bindings = <&kp N7>, <&kp LS(N7)>; };
         td8: td_digit_8 { compatible = "zmk,behavior-tap-dance"; #binding-cells = <0>; tapping-term-ms = <200>; bindings = <&kp N8>, <&kp LS(N8)>; };
         td9: td_digit_9 { compatible = "zmk,behavior-tap-dance"; #binding-cells = <0>; tapping-term-ms = <200>; bindings = <&kp N9>, <&kp LS(N9)>; };
+        td_shift: td_shift { compatible = "zmk,behavior-tap-dance"; #binding-cells = <0>; tapping-term-ms = <200>; bindings = <&kp LSHFT>, <&kp CAPS>; };
 
         bspc_del: bspc_del {
             compatible = "zmk,behavior-mod-morph";
             #binding-cells = <0>;
             bindings = <&kp BSPC>, <&kp DEL>;
             mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+
+        // A mod-morph fires on ANY of its mods. To require Ctrl AND Shift, the first node
+        // checks Ctrl, the second checks Shift, and the third hides both from the host.
+
+        // Ctrl + Shift + GESC = plain grave.
+        gesc_grave: gesc_grave {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&gresc>, <&gesc_grave_shift>;
+            mods = <(MOD_LCTL)>;
+            keep-mods = <(MOD_LCTL)>;
+        };
+
+        gesc_grave_shift: gesc_grave_shift {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&gresc>, <&gesc_grave_send>;
+            mods = <(MOD_LSFT)>;
+            keep-mods = <(MOD_LSFT)>;
+        };
+
+        gesc_grave_send: gesc_grave_send {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&none>, <&kp GRAVE>;
+            mods = <(MOD_LCTL|MOD_LSFT)>;
+        };
+
+        // Ctrl + Shift + MUTE = Win + Alt + K.
+        mute_mic: mute_mic {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp C_MUTE>, <&mute_mic_shift>;
+            mods = <(MOD_LCTL|MOD_RCTL)>;
+            keep-mods = <(MOD_LCTL|MOD_RCTL)>;
+        };
+
+        mute_mic_shift: mute_mic_shift {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp C_MUTE>, <&mute_mic_send>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+            keep-mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+
+        mute_mic_send: mute_mic_send {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&none>, <&kp LG(LA(K))>;
+            mods = <(MOD_LCTL|MOD_RCTL|MOD_LSFT|MOD_RSFT)>;
+        };
+
+        // Shift + left click = right click. Shift + scroll = horizontal scroll.
+        click_morph: click_morph {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&mkp LCLK>, <&mkp RCLK>;
+            mods = <(MOD_LSFT)>;
+        };
+
+        scroll_up: scroll_up {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&msc SCRL_UP>, <&msc SCRL_LEFT>;
+            mods = <(MOD_LSFT)>;
+        };
+
+        scroll_down: scroll_down {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&msc SCRL_DOWN>, <&msc SCRL_RIGHT>;
+            mods = <(MOD_LSFT)>;
+        };
+
+        // BASE encoder: volume. With left Ctrl or left Alt held: next / previous tab or window.
+        vol_up_tab: vol_up_tab {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp C_VOL_UP>, <&kp TAB>;
+            mods = <(MOD_LCTL|MOD_LALT)>;
+            keep-mods = <(MOD_LCTL|MOD_LALT)>;
+        };
+
+        vol_dn_tab: vol_dn_tab {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp C_VOL_DN>, <&kp LS(TAB)>;
+            mods = <(MOD_LCTL|MOD_LALT)>;
+            keep-mods = <(MOD_LCTL|MOD_LALT)>;
+        };
+
+        enc_vol: enc_vol {
+            compatible = "zmk,behavior-sensor-rotate";
+            #sensor-binding-cells = <0>;
+            bindings = <&vol_up_tab>, <&vol_dn_tab>;
+        };
+
+        // Horizontal scroll. &msc sends movement every 16 ms while held: speed 63 gives one
+        // notch per period, and a 24 ms tap covers one period, so one click = one notch.
+        enc_hscroll: enc_hscroll {
+            compatible = "zmk,behavior-sensor-rotate";
+            #sensor-binding-cells = <0>;
+            bindings = <&msc MOVE_X(63)>, <&msc MOVE_X(-63)>;
+            tap-ms = <24>;
+        };
+
+        // Parameters: clockwise command, counterclockwise command (use the RGB_*_CMD names).
+        enc_rgb: enc_rgb {
+            compatible = "zmk,behavior-sensor-rotate-var";
+            #sensor-binding-cells = <2>;
+            bindings = <&rgb_ug>, <&rgb_ug>;
         };
     };
 
@@ -103,105 +221,107 @@
         base_layer {
             display-name = "BASE";
 // ------------------------------------------------------------------------------------------------------------
-// | GESC  | 1*  | 2*  | 3*   | 4*   | 5*   |                   | 6*   | 7*    | 8*    | 9*   | 0*    | MUTE  |
+// | GESC  | 1*  | 2*  | 3*   | 4*   | 5*   |                   | 6*   | 7*    | 8*    | 9*   | 0*    |   -   |
 // |  TAB  |  Q  |  W  |  E   |  R   |  T   |                   |  Y   |  U    |  I    |  O   |   P   | BSPC  |
-// |  CTRL |  A  |  S  |  D   |  F   |  G   |                   |  H   |  J    |  K    |  L   |   ;   |   '   |
-// | SHIFT |  Z  |  X  |  C   |  V   |  B   |   "["  |  |  "]"  |  N   |  M    |  ,    |  .   |   /   | SHIFT |
-//               | GUI | ALT  | L6   | L4/SPC | L2/RET |  | L3/RET | L5/SPC | SEL | RALT | RGUI |
-// * tap = digit, double tap = shifted symbol. Shift + BSPC = DEL.
+// | SHIFT*|  A  |  S  |  D   |  F   |  G   |                   |  H   |  J    |  K    |  L   |   ;   |   '   |
+// | CTRL  |  Z  |  X  |  C   |  V   |  B   |  none  |  | MUTE  |  N  |  M    |  ,    |  .   |   /   | CTRL  |
+//               | GUI | ALT  | L5   | L3/SPC | L1/RET |  | L2/RET | L4/SPC | L6  | RALT | RGUI |
+// * digits: tap = digit, double tap = shifted symbol. SHIFT: double tap = caps lock.
+// Shift + BSPC = DEL. Ctrl + Shift + GESC = grave. Ctrl + Shift + MUTE = Win + Alt + K.
+// MUTE is the encoder push. "none" has no switch on this build. "[" and "]" are on L1 (O and P).
             bindings = <
-&gresc    &td1   &td2    &td3    &td4    &td5                           &td6   &td7   &td8      &td9    &td0     &kp C_MUTE
+&gesc_grave &td1 &td2    &td3    &td4    &td5                           &td6   &td7   &td8      &td9    &td0     &kp MINUS
 &kp TAB   &kp Q  &kp W   &kp E   &kp R   &kp T                          &kp Y  &kp U  &kp I     &kp O   &kp P    &bspc_del
-&kp LCTRL &kp A  &kp S   &kp D   &kp F   &kp G                          &kp H  &kp J  &kp K     &kp L   &kp SEMI &kp SQT
-&kp LSHFT &kp Z  &kp X   &kp C   &kp V   &kp B  &kp LBKT    &kp RBKT    &kp N  &kp M  &kp COMMA &kp DOT &kp FSLH &kp RSHFT
-                 &kp LGUI &kp LALT &mo L6 &lt L4 SPACE &lt L2 RET  &lt L3 RET &lt L5 SPACE &mo SEL &kp RALT &kp RGUI
+&td_shift &kp A  &kp S   &kp D   &kp F   &kp G                          &kp H  &kp J  &kp K     &kp L   &kp SEMI &kp SQT
+&kp LCTRL &kp Z  &kp X   &kp C   &kp V   &kp B  &kp LBKT    &mute_mic   &kp N &kp M  &kp COMMA &kp DOT &kp FSLH &kp RCTRL
+                 &kp LGUI &kp LALT &mo L5 &lt L3 SPACE &lt L1 RET  &lt L2 RET &lt L4 SPACE &mo L6 &kp RALT &kp RGUI
             >;
 
-            sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN &inc_dec_kp C_VOL_UP C_VOL_DN>;
+            sensor-bindings = <&enc_vol &enc_vol>;
         };
 
-        sel_layer {
-            display-name = "SEL";
-// Number row toggles a layer on/off. Home row = BT profiles. F-keys + RGB too.
+        l1_layer {
+            display-name = "L1";
+// Left hand types the right-hand letters (6-0 on top). Nav on the right hand, arrows on the right thumbs.
             bindings = <
-&to BASE   &tog SEL     &tog L2      &tog L3      &tog L4      &tog L5                          &tog L6 &trans   &trans   &trans   &trans   &trans
-&trans     &kp F1       &kp F2       &kp F3       &kp F4       &kp F5                           &kp F6  &kp F7   &kp F8   &kp F9   &kp F10  &kp F11
-&bt BT_CLR &bt BT_SEL 0 &bt BT_SEL 1 &bt BT_SEL 2 &bt BT_SEL 3 &bt BT_SEL 4                     &trans  &trans   &trans   &trans   &trans   &kp F12
-&trans     &rgb_ug RGB_TOG &rgb_ug RGB_EFF &rgb_ug RGB_BRI &rgb_ug RGB_BRD &trans &trans &trans  &trans  &trans   &trans   &trans   &trans   &trans
-                        &trans       &trans       &trans       &trans     &trans &trans  &trans  &trans   &trans   &trans
+&kp LG(L)       &kp N6 &kp N7 &kp N8    &kp N9  &kp N0                  &trans   &trans   &trans    &trans    &trans &trans
+&trans          &kp Y  &kp U  &kp I     &kp O   &kp P                   &trans   &kp INS  &kp HOME  &kp LBKT  &kp RBKT &kp BSLH
+&trans          &kp H  &kp J  &kp K     &kp L   &kp SEMI                &trans   &kp DEL  &kp END   &kp PG_DN &trans &trans
+&kp LC(LA(DEL)) &kp N  &kp M  &kp COMMA &kp DOT &kp FSLH &trans  &trans &kp UP   &trans   &trans    &trans    &trans &trans
+                       &kp F5 &kp F10   &kp F11 &kp F12  &trans  &kp LEFT &kp DOWN &kp RIGHT &trans &trans
             >;
 
-            sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN &inc_dec_kp C_VOL_UP C_VOL_DN>;
+            sensor-bindings = <&enc_rgb RGB_HUD_CMD RGB_HUI_CMD &enc_rgb RGB_HUD_CMD RGB_HUI_CMD>;
         };
 
         l2_layer {
             display-name = "L2";
-// Nav: ESDF arrows, INS/DEL/HOME/END/PGUP/PGDN on the right hand, inverted-T arrows on the right thumbs.
+// Numpad on the right hand.
             bindings = <
-&to BASE         &trans &trans   &trans    &trans    &trans                 &trans &trans      &trans    &trans    &trans &trans
-&trans           &trans &trans   &kp UP    &trans    &trans                 &trans &kp INS     &kp HOME  &kp PG_UP &trans &kp BSLH
-&kp LC(LA(DEL))  &trans &kp LEFT &kp DOWN  &kp RIGHT &trans                 &trans &kp DEL     &kp END   &kp PG_DN &trans &trans
-&trans           &trans &trans   &trans    &trans    &trans &kp F5   &kp UP &trans &trans      &trans    &trans    &trans &trans
-                        &trans   &trans    &kp F11   &kp LG(LA(K)) &trans   &kp LEFT &kp DOWN &kp RIGHT &trans &trans
+&trans &trans &trans &trans &trans &trans                 &trans &kp KP_NUMLOCK &kp KP_SLASH &kp KP_MULTIPLY &kp MINUS    &trans
+&trans &trans &trans &trans &trans &trans                 &trans &kp KP_N7      &kp KP_N8    &kp KP_N9       &kp KP_PLUS  &trans
+&trans &trans &trans &trans &trans &trans                 &trans &kp KP_N4      &kp KP_N5    &kp KP_N6       &kp KP_COMMA &trans
+&trans &trans &trans &trans &trans &trans &trans   &trans &trans &kp KP_N1      &kp KP_N2    &kp KP_N3       &kp KP_EQUAL &trans
+              &trans &trans &trans &trans &trans   &trans &trans &trans         &kp KP_N0    &kp KP_DOT
             >;
 
-            sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN &inc_dec_kp C_VOL_UP C_VOL_DN>;
+            sensor-bindings = <&enc_rgb RGB_SAD_CMD RGB_SAI_CMD &enc_rgb RGB_SAD_CMD RGB_SAI_CMD>;
         };
 
         l3_layer {
             display-name = "L3";
-// Left hand types the right-hand letters (6-9 on top); right hand is a numpad.
+// F1-F12 across the number row. Mouse buttons and scroll on the right hand.
             bindings = <
-&to BASE &kp N6 &kp N7 &kp N8    &kp N9  &trans                    &trans &kp KP_NUMLOCK &kp KP_SLASH &kp KP_MULTIPLY &kp MINUS   &trans
-&trans   &kp Y  &kp U  &kp I     &kp O   &kp P                     &trans &kp KP_N7      &kp KP_N8    &kp KP_N9       &kp KP_PLUS &trans
-&trans   &kp H  &kp J  &kp K     &kp L   &kp SEMI                  &trans &kp KP_N4      &kp KP_N5    &kp KP_N6       &kp KP_COMMA &trans
-&trans   &kp N  &kp M  &kp COMMA &kp DOT &kp FSLH &trans    &trans  &trans &kp KP_N1      &kp KP_N2    &kp KP_N3       &kp KP_EQUAL &trans
-                &trans &trans    &trans  &trans   &trans    &trans  &trans &trans         &kp KP_N0    &kp KP_DOT
+&kp F1 &kp F2 &kp F3 &kp F4   &kp F5 &kp F6                 &kp F7       &kp F8     &kp F9       &kp F10 &kp F11 &kp F12
+&trans &trans &trans &trans   &trans &trans                 &mkp MB4     &mkp MB5   &trans       &trans  &trans  &trans
+&trans &trans &trans &trans   &trans &trans                 &click_morph &mkp RCLK  &trans       &trans  &trans  &trans
+&trans &trans &trans &trans   &trans &trans &kp SQT  &trans &mkp MCLK    &scroll_up &scroll_down &trans  &trans  &trans
+              &trans &trans   &kp BSPC &trans &trans &kp LSHFT &trans &trans &trans &trans
             >;
 
-            sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN &inc_dec_kp C_VOL_UP C_VOL_DN>;
+            sensor-bindings = <&enc_hscroll &enc_hscroll>;
         };
 
         l4_layer {
             display-name = "L4";
-// F1-F12 across the number row. Mouse buttons from the Elora are not ported.
+// Left-hand letters mirrored onto the right hand.
             bindings = <
-&to BASE &kp F2 &kp F3 &kp F4 &kp F5 &kp F6                 &kp F7 &kp F8 &kp F9 &kp F10 &kp F11 &kp F12
-&trans   &trans &trans &trans &trans &trans                 &trans &trans &trans &trans  &trans  &trans
-&trans   &trans &trans &trans &trans &trans                 &trans &trans &trans &trans  &trans  &trans
-&trans   &trans &trans &trans &trans &trans &kp SQT  &trans &trans &trans &trans &trans  &trans  &trans
-                &trans &trans &kp BSPC &trans &trans   &trans &trans &trans &trans &trans
+&kp GRAVE &trans &trans &trans &trans &trans                 &kp N1 &kp N2 &kp N3 &kp N4 &kp N5 &trans
+&trans    &trans &trans &trans &trans &trans                 &kp Q  &kp W  &kp E  &kp R  &kp T  &kp EQUAL
+&trans    &trans &trans &trans &trans &trans                 &kp A  &kp S  &kp D  &kp F  &kp G  &trans
+&trans    &trans &trans &trans &trans &trans &trans   &trans &kp Z  &kp X  &kp C  &kp V  &kp B  &trans
+                 &trans &trans &trans &trans &trans   &trans &trans &trans &trans &trans
             >;
 
-            sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN &inc_dec_kp C_VOL_UP C_VOL_DN>;
+            sensor-bindings = <&enc_rgb RGB_SPD_CMD RGB_SPI_CMD &enc_rgb RGB_SPD_CMD RGB_SPI_CMD>;
         };
 
         l5_layer {
             display-name = "L5";
-// Left-hand letters mirrored onto the right hand.
+// Macros and editor/IDE shortcuts (left hand).
             bindings = <
-&to BASE &trans &trans &trans &trans &trans                 &kp N1 &kp N2 &kp N3 &kp N4 &kp N5 &trans
-&trans   &trans &trans &trans &trans &trans                 &kp Q  &kp W  &kp E  &kp R  &kp T  &kp EQUAL
-&trans   &trans &trans &trans &trans &trans                 &kp A  &kp S  &kp D  &kp F  &kp G  &trans
-&trans   &trans &trans &trans &trans &trans &trans   &trans &kp Z  &kp X  &kp C  &kp V  &kp B  &trans
-                &trans &trans &trans &trans &trans   &trans &trans &trans &trans &trans
+&macro_select  &kp LC(LA(N1)) &trans          &kp LC(F12)    &trans          &trans                 &trans &trans &trans &trans &trans &trans
+&macro_delete  &trans         &trans          &kp LG(E)      &kp LC(LA(P))   &kp LC(LS(T))          &trans &trans &trans &trans &trans &trans
+&macro_kcc     &trans         &kp RC(RA(S))   &kp LC(LS(P))  &kp LC(LS(F))   &trans                 &trans &trans &trans &trans &trans &trans
+&macro_kcu     &trans         &kp LC(X)       &kp LC(C)      &kp LC(V)       &kp RC(RA(B)) &trans   &trans &trans &trans &trans &trans &trans &trans
+                              &trans &kp LG(LA(K)) &trans &trans &trans   &trans &trans &trans &trans &trans
             >;
 
-            sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN &inc_dec_kp C_VOL_UP C_VOL_DN>;
+            sensor-bindings = <&inc_dec_kp PG_UP PG_DN &inc_dec_kp PG_UP PG_DN>;
         };
 
         l6_layer {
             display-name = "L6";
-// Macros and editor/IDE shortcuts (left hand).
+// RGB on the right hand (home row = up, row below = down). BT profiles on the left home row.
             bindings = <
-&to BASE       &kp LC(LA(N1)) &trans          &kp LC(F12)    &trans          &trans                 &trans &trans &trans &trans &trans &trans
-&macro_delete  &trans         &trans          &kp LG(E)      &kp LC(LA(P))   &kp LC(LS(T))          &trans &trans &trans &trans &trans &trans
-&macro_kcu     &trans         &kp RC(RA(S))   &kp LC(LS(P))  &kp LC(LS(F))   &trans                 &trans &trans &trans &trans &trans &trans
-&macro_kcc     &trans         &kp LC(X)       &kp LC(C)      &kp LC(V)       &kp RC(RA(B)) &trans   &trans &trans &trans &trans &trans &trans &trans
-                              &trans &kp LG(LA(K)) &trans &trans &trans   &trans &trans &trans &trans &trans
+&trans     &trans       &trans       &trans       &trans       &trans                 &trans          &trans          &trans          &trans          &trans          &trans
+&trans     &trans       &trans       &trans       &trans       &trans                 &trans          &trans          &trans          &trans          &trans          &trans
+&bt BT_CLR &bt BT_SEL 0 &bt BT_SEL 1 &bt BT_SEL 2 &bt BT_SEL 3 &bt BT_SEL 4           &rgb_ug RGB_TOG &rgb_ug RGB_SAI &rgb_ug RGB_HUI &rgb_ug RGB_BRI &rgb_ug RGB_EFF &trans
+&trans     &trans       &trans       &trans       &trans       &trans &trans   &trans &trans          &rgb_ug RGB_SAD &rgb_ug RGB_HUD &rgb_ug RGB_BRD &rgb_ug RGB_EFR &trans
+                        &trans       &trans       &trans       &trans &trans   &trans &trans          &trans          &trans          &trans
             >;
 
-            sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN &inc_dec_kp C_VOL_UP C_VOL_DN>;
+            sensor-bindings = <&enc_rgb RGB_BRI_CMD RGB_BRD_CMD &enc_rgb RGB_BRI_CMD RGB_BRD_CMD>;
         };
     };
 };
