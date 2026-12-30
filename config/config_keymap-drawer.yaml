@@ -150,16 +150,16 @@ parse_config:
     '&rgb_ug RGB_TOG': {t: $$mdi:led-on$$, h: $$mdi:toggle-switch$$, s: $$mdi:led-outline$$, type: toggle}
     '&rgb_ug RGB_VAI': {t: $$mdi:led-on$$, s: $$tabler:brightness-up$$, type: sym_by_sym}
     '&rgb_ug RGB_VAD': {t: $$mdi:led-outline$$, s: $$tabler:brightness-down$$, type: sym_by_sym}
-    '&rgb_ug RGB_BRD': {t: $$mdi:led-on$$, s: $$tabler:brightness-up$$, type: sym_by_sym}
-    '&rgb_ug RGB_BRI': {t: $$mdi:led-outline$$, s: $$tabler:brightness-down$$, type: sym_by_sym}
+    '&rgb_ug RGB_BRI': {t: $$mdi:led-on$$, s: $$tabler:brightness-up$$, type: sym_by_sym}
+    '&rgb_ug RGB_BRD': {t: $$mdi:led-outline$$, s: $$tabler:brightness-down$$, type: sym_by_sym}
     '&rgb_ug RGB_SAI': {t: $$mdi:led-outline$$, s: $$mdi:eyedropper$$, type: sym_by_sym}
     '&rgb_ug RGB_SAD': {t: $$mdi:led-on$$, s: $$mdi:eyedropper$$, type: sym_by_sym}
     '&rgb_ug RGB_HUI': {t: $$mdi:led-on$$, s: $$mdi:palette$$, type: sym_by_sym}
     '&rgb_ug RGB_HUD': {t: $$mdi:led-outline$$, s: $$mdi:palette$$, type: sym_by_sym}
     '&rgb_ug RGB_RMOD': {t: $$mdi:led-on$$, h: $$mdi:page-previous-outline$$, type: tap_dance}
     '&rgb_ug RGB_MOD': {t: $$mdi:led-on$$, h: $$mdi:page-next-outline$$, type: tap_dance}
-    '&rgb_ug RGB_EFF': {t: $$mdi:led-on$$, h: $$mdi:page-previous-outline$$, type: tap_dance}
-    '&rgb_ug RGB_EFR': {t: $$mdi:led-on$$, h: $$mdi:page-next-outline$$, type: tap_dance}
+    '&rgb_ug RGB_EFF': {t: $$mdi:led-on$$, h: $$mdi:page-next-outline$$, type: tap_dance}
+    '&rgb_ug RGB_EFR': {t: $$mdi:led-on$$, h: $$mdi:page-previous-outline$$, type: tap_dance}
     '&rgb_ug RGB_SPI': {t: $$mdi:led-on$$, h: $$mdi:speedometer$$, type: sym_by_sym}
     '&rgb_ug RGB_SPD': {t: $$mdi:led-on$$, h: $$mdi:speedometer-slow$$, type: sym_by_sym}
     '&rgb_ug RGB_UP': {t: $$mdi:led-on$$, h: $$mdi:arrow-up$$, type: tap_dance}
@@ -180,6 +180,33 @@ parse_config:
     '&kp RALT': $$mdi:apple-keyboard-option$$
     '&kp RSHFT': $$mdi:apple-keyboard-shift$$
     '&kp BSPC': $$mdi:backspace-outline$$
+
+    # Custom behaviors in the keymap. Without an entry here the drawing shows the raw name.
+    # Number row: s = double tap
+    '&td1': {t: '1', s: '!'}
+    '&td2': {t: '2', s: '@'}
+    '&td3': {t: '3', s: '#'}
+    '&td4': {t: '4', s: $}
+    '&td5': {t: '5', s: '%'}
+    '&td6': {t: '6', s: ^}
+    '&td7': {t: '7', s: '&'}
+    '&td8': {t: '8', s: '*'}
+    '&td9': {t: '9', s: (}
+    '&td0': {t: '0', s: )}
+    '&td_shift': {t: $$mdi:apple-keyboard-shift$$, s: Caps}
+    '&gesc_grave': {t: Esc, s: '~'}
+    '&mute_mic': Mute
+    '&click_morph': {t: L Click, s: R Click}
+    '&mkp RCLK': R Click
+    '&mkp MCLK': M Click
+    '&mkp MB4': Back
+    '&mkp MB5': Forward
+    '&scroll_up': {t: Scroll ↑, s: Scroll ←}
+    '&scroll_down': {t: Scroll ↓, s: Scroll →}
+    '&macro_select': SELECT * FROM
+    '&macro_delete': DELETE
+    '&macro_kcc': Ctl+K C
+    '&macro_kcu': Ctl+K U
 
   zmk_keycode_map:
 

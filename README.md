@@ -70,5 +70,8 @@ Page Up/Page Down on L5, and brightness on L6. The encoder push is Mute.
 
 ## Keymap drawing
 
+![Keymap drawing](keymap-drawer/splitkb_aurora_sofle.svg)
+
 [`.github/workflows/keymap-drawer.yaml`](.github/workflows/keymap-drawer.yaml)
-renders the keymap to `keymap-drawer/splitkb_aurora_sofle.svg` on each keymap change.
+renders this image on each keymap change. It amends your last commit on GitHub,
+so run `git pull --rebase` before the next change.
