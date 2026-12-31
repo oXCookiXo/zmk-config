@@ -40,6 +40,11 @@
     status = "okay";
 };
 
+/* The encoder pins (P0.09, P0.10) are NFC pins until switched to GPIO. */
+&uicr {
+    nfct-pins-as-gpios;
+};
+
 &default_transform {
     col-offset = <6>;
 };
