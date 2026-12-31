@@ -8,7 +8,6 @@
 #include <stdio.h>
 #include <string.h>
 
-#include <zephyr/drivers/gpio.h>
 #include <zephyr/kernel.h>
 #include <zephyr/sys/atomic.h>
 #include <zephyr/sys/util.h>
@@ -19,7 +18,6 @@
 #include <zmk/display/status_screen.h>
 #include <zmk/event_manager.h>
 #include <zmk/events/position_state_changed.h>
-#include <zmk/events/sensor_event.h>
 #include <zmk/split/bluetooth/peripheral.h>
 
 #include "art.h"
@@ -68,8 +66,6 @@ static const struct glyph font[] = {
     {'8', {0x0e, 0x11, 0x11, 0x0e, 0x11, 0x11, 0x0e}},
     {'9', {0x0e, 0x11, 0x11, 0x0f, 0x01, 0x02, 0x0c}},
     {'%', {0x19, 0x19, 0x02, 0x04, 0x08, 0x13, 0x13}},
-    {'A', {0x0e, 0x11, 0x11, 0x1f, 0x11, 0x11, 0x11}},
-    {'B', {0x1e, 0x11, 0x11, 0x1e, 0x11, 0x11, 0x1e}},
 };
 
 /* Bluetooth rune, and an X for no link to the dongle. */
@@ -188,48 +184,6 @@ static void draw_scene(uint32_t pressed, uint32_t tick) {
 
 #else
 
-/* TEMPORARY knob test: live level of each encoder pin, and how often it went low. */
-static const struct gpio_dt_spec knob_pins[] = {
-    GPIO_DT_SPEC_GET(DT_NODELABEL(right_encoder), a_gpios),
-    GPIO_DT_SPEC_GET(DT_NODELABEL(right_encoder), b_gpios),
-};
-static atomic_t knob_lows[ARRAY_SIZE(knob_pins)];
-
-static int knob_listener(const zmk_event_t *eh) {
-    static int last[ARRAY_SIZE(knob_pins)] = {1, 1};
-
-    for (size_t i = 0; i < ARRAY_SIZE(knob_pins); i++) {
-        int level = gpio_pin_get_dt(&knob_pins[i]);
-
-        if (level == 0 && last[i] == 1) {
-            atomic_inc(&knob_lows[i]);
-        }
-        last[i] = level;
-    }
-    return ZMK_EV_EVENT_BUBBLE;
-}
-
-ZMK_LISTENER(knob_test, knob_listener);
-ZMK_SUBSCRIPTION(knob_test, zmk_sensor_event);
-
-static void draw_knob_test(void) {
-    for (int y = ART_Y; y < ART_Y + 48; y++) {
-        for (int x = 0; x < SCREEN_W; x++) {
-            set_px(x, y, false);
-        }
-    }
-    for (size_t i = 0; i < ARRAY_SIZE(knob_pins); i++) {
-        char text[6];
-        int y = ART_Y + 4 + i * 22;
-
-        snprintf(text, sizeof(text), "%c %d", (char)('A' + i),
-                 gpio_pin_get_dt(&knob_pins[i]) == 1);
-        draw_text(text, 1, y, true);
-        snprintf(text, sizeof(text), "%u", (unsigned int)atomic_get(&knob_lows[i]) % 10000);
-        draw_text(text, 1, y + 9, true);
-    }
-}
-
 static void draw_scene(uint32_t pressed, uint32_t tick) {
     /* Decaying average of typing speed: 1000 is about 1.2 keys per second. */
     static uint32_t energy;
@@ -240,7 +194,6 @@ static void draw_scene(uint32_t pressed, uint32_t tick) {
     int level = energy > 1800 ? 2 : energy > 600 ? 1 : 0;
 
     draw_art(menace_art[level * MENACE_FRAMES + tick % MENACE_FRAMES]);
-    draw_knob_test();
 }
 
 #endif

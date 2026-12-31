@@ -36,8 +36,11 @@
     };
 };
 
+/* A and B are swapped from the .dtsi so that clockwise counts as clockwise. */
 &right_encoder {
     status = "okay";
+    a-gpios = <&pro_micro 10 GPIO_PULL_UP>;
+    b-gpios = <&pro_micro 16 GPIO_PULL_UP>;
 };
 
 /* The encoder pins (P0.09, P0.10) are NFC pins until switched to GPIO. */
