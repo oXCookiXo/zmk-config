@@ -17,13 +17,6 @@ include:
     artifact-name: aurora_sofle_dongle
     snippet: studio-rpc-usb-uart
 
-  # TEMPORARY: dongle that logs over USB serial, to trace the knob
-  - board: nice_nano_v2
-    shield: splitkb_aurora_sofle_dongle_pro_micro dongle_display
-    cmake-args: -DCONFIG_ZMK_KEYBOARD_NAME=\"AuroraDongle\" -DCONFIG_ZMK_STUDIO=n
-    artifact-name: aurora_sofle_dongle_debug
-    snippet: zmk-usb-logging
-
   # Left half - peripheral + 128x32 OLED
   - board: nice_nano_v2
     shield: splitkb_aurora_sofle_left_peripheral anime_oled
