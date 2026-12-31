@@ -66,7 +66,7 @@ Page Up/Page Down on L5, and brightness on L6. The encoder push is Mute.
 
 - [zmk](https://github.com/zmkfirmware/zmk) `v0.3.0`
 - [zmk-dongle-display](https://github.com/englmaxi/zmk-dongle-display) `v0.3` (128x64 dongle status screen)
-- [zmk-nice-oled](https://github.com/mctechnology17/zmk-nice-oled) (portrait status screen for the 128x32 OLEDs on the halves)
+- [zmk-nice-oled](https://github.com/mctechnology17/zmk-nice-oled) (portrait status screen for the 2-half setup; the dongle setup uses `boards/shields/anime_oled`)
 
 ## Keymap drawing
 

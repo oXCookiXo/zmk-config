@@ -1,0 +1,8 @@
+file_format: "1"
+id: anime_oled
+name: Anime OLED
+type: shield
+requires:
+  - i2c_oled
+features:
+  - display

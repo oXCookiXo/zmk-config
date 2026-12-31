@@ -88,7 +88,7 @@ Lists what to download before building.
 - `zmk-dongle-display` at `v0.3` (from englmaxi): provides the `dongle_display`
   shield and the 128x64 dongle status screen.
 - `zmk-nice-oled` (from mctechnology17): provides the `nice_oled` shield, the
-  portrait status screen for the 128x32 OLEDs on the halves.
+  portrait status screen for the left half of the 2-half setup.
 
 To add a module later (for example a Cirque trackpad driver or a widget), add a
 `remote` (the GitHub org) and a `project` (the repo + revision) here, then
@@ -187,9 +187,13 @@ For RGB, use `&enc_rgb` with the `_CMD` names, for example
 Kconfig flags, one per line, `CONFIG_...=y` (on) or `=n` (off). Shared by every
 keyboard firmware. The important ones here:
 - `CONFIG_ZMK_DISPLAY=y` turn the OLEDs on.
-- `CONFIG_ZMK_DISPLAY_STATUS_SCREEN_CUSTOM=y` use the screens from the modules:
-  `nice_oled` on the halves and `dongle_display` on the dongle. Every keyboard
-  entry in `build.yaml` must include one of those two shields.
+- `CONFIG_ZMK_DISPLAY_STATUS_SCREEN_CUSTOM=y` use custom screens: `anime_oled`
+  (in `boards/shields/`) on the halves and `dongle_display` on the dongle. Every
+  keyboard entry in `build.yaml` must include one screen shield. To pick a half's
+  animation, add `-DCONFIG_ANIME_OLED_SHENRON=y` (dragon balls, left by
+  default) or `-DCONFIG_ANIME_OLED_MENACING=y` (right by default) to its
+  `cmake-args`. To change the art, edit `boards/shields/anime_oled/gen_art.py`
+  and run it.
 - `CONFIG_ZMK_POINTING=y` mouse buttons and scroll keys on L3.
 - `CONFIG_ZMK_RGB_UNDERGLOW=y` + the `..._RGB_UNDERGLOW_*` lines: underglow on,
   plus its default effect/brightness/hue.

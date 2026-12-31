@@ -1,0 +1,36 @@
+if SHIELD_ANIME_OLED
+
+config ANIME_OLED
+    bool
+    default y
+    select LV_USE_LABEL
+    select LV_USE_IMG
+
+choice ANIME_OLED_SCENE
+    prompt "Animation shown on this half"
+    default ANIME_OLED_SHENRON if SHIELD_SPLITKB_AURORA_SOFLE_LEFT_PERIPHERAL
+    default ANIME_OLED_MENACING
+
+config ANIME_OLED_SHENRON
+    bool "Typing collects seven dragon balls, then summons the dragon"
+
+config ANIME_OLED_MENACING
+    bool "Menacing characters drifting up"
+
+endchoice
+
+choice ZMK_DISPLAY_STATUS_SCREEN
+    default ZMK_DISPLAY_STATUS_SCREEN_CUSTOM
+endchoice
+
+choice ZMK_DISPLAY_WORK_QUEUE
+    default ZMK_DISPLAY_WORK_QUEUE_DEDICATED
+endchoice
+
+config ZMK_DISPLAY_DEDICATED_THREAD_STACK_SIZE
+    default 2560
+
+config LV_Z_MEM_POOL_SIZE
+    default 4096
+
+endif # SHIELD_ANIME_OLED

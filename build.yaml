@@ -19,12 +19,12 @@ include:
 
   # Left half - peripheral + 128x32 OLED
   - board: nice_nano_v2
-    shield: splitkb_aurora_sofle_left_peripheral nice_oled
+    shield: splitkb_aurora_sofle_left_peripheral anime_oled
     artifact-name: aurora_sofle_left_peripheral
 
   # Right half - peripheral + 128x32 OLED + encoder
   - board: nice_nano_v2
-    shield: splitkb_aurora_sofle_right nice_oled
+    shield: splitkb_aurora_sofle_right anime_oled
     artifact-name: aurora_sofle_right
 
   # Settings reset (flash to each controller to clear BLE bonds when re-pairing)
