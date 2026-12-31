@@ -41,7 +41,8 @@
  * Cirque Pinnacle trackpad  (OPTIONAL - fully commented out until wired up)
  * ----------------------------------------------------------------------------
  * This template assumes the trackpad is mounted on the LEFT half. If yours is
- * on the RIGHT, move this whole block into splitkb_aurora_sofle_right.overlay.
+ * on the RIGHT, move this whole block into
+ * splitkb_aurora_sofle_right_peripheral.overlay.
  *
  * To turn it on you must uncomment THREE things together:
  *   1. this block

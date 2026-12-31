@@ -23,7 +23,7 @@ the artifacts from the workflow run and flash each UF2 to the matching board:
 | --- | --- |
 | `aurora_sofle_dongle` | dongle |
 | `aurora_sofle_left_peripheral` | left half |
-| `aurora_sofle_right` | right half |
+| `aurora_sofle_right_peripheral` | right half |
 | `aurora_sofle_settings_reset` | all three controllers, to clear BLE bonds when re-pairing |
 
 ZMK Studio connects through the dongle over USB.
@@ -33,7 +33,7 @@ ZMK Studio connects through the dongle over USB.
 1. Remove the old keyboard from the Bluetooth settings of the computer.
 2. Flash `aurora_sofle_settings_reset` to all three controllers to clear old bonds.
 3. Flash `aurora_sofle_dongle` to the dongle, `aurora_sofle_left_peripheral` to
-   the left half, and `aurora_sofle_right` to the right half.
+   the left half, and `aurora_sofle_right_peripheral` to the right half.
 4. Turn on the dongle first, then the left half, then the right half. The dongle
    display shows the batteries in the order that the halves paired.
 

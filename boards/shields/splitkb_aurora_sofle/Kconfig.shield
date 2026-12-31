@@ -4,8 +4,8 @@
 config SHIELD_SPLITKB_AURORA_SOFLE_LEFT
     def_bool $(shields_list_contains,splitkb_aurora_sofle_left)
 
-config SHIELD_SPLITKB_AURORA_SOFLE_RIGHT
-    def_bool $(shields_list_contains,splitkb_aurora_sofle_right)
+config SHIELD_SPLITKB_AURORA_SOFLE_RIGHT_PERIPHERAL
+    def_bool $(shields_list_contains,splitkb_aurora_sofle_right_peripheral)
 
 config SHIELD_SPLITKB_AURORA_SOFLE_LEFT_PERIPHERAL
     def_bool $(shields_list_contains,splitkb_aurora_sofle_left_peripheral)

@@ -23,9 +23,11 @@ include:
     artifact-name: aurora_sofle_left_peripheral
 
   # Right half - peripheral + 128x32 OLED + encoder
+  # Not named splitkb_aurora_sofle_right: ZMK ships a shield with that name, and
+  # the build would silently use it instead of the one in this repo.
   - board: nice_nano_v2
-    shield: splitkb_aurora_sofle_right anime_oled
-    artifact-name: aurora_sofle_right
+    shield: splitkb_aurora_sofle_right_peripheral anime_oled
+    artifact-name: aurora_sofle_right_peripheral
 
   # Settings reset (flash to each controller to clear BLE bonds when re-pairing)
   - board: nice_nano_v2

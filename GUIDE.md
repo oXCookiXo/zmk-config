@@ -47,7 +47,7 @@ Each `- board: ... shield: ...` block is one firmware. Ours:
 | --- | --- | --- |
 | `splitkb_aurora_sofle_dongle_pro_micro` | Dongle firmware (central) | dongle |
 | `splitkb_aurora_sofle_left_peripheral` | Left half firmware (peripheral) | left half |
-| `splitkb_aurora_sofle_right` | Right half firmware (peripheral) | right half |
+| `splitkb_aurora_sofle_right_peripheral` | Right half firmware (peripheral) | right half |
 | `settings_reset` | Wipes stored BLE bonds | all three controllers when re-pairing |
 
 Fields per block:
@@ -229,9 +229,11 @@ You touch this only for physical changes. What each file is:
   because you do not have one.
 - `splitkb_aurora_sofle_left_peripheral.overlay`: left half as a peripheral (what
   you build now). Same pins, and holds the commented Cirque trackpad template.
-- `splitkb_aurora_sofle_right.overlay`: right half pins, enables `&right_encoder`,
-  and shifts its columns with `col-offset = <6>` so both halves map into one
-  matrix.
+- `splitkb_aurora_sofle_right_peripheral.overlay`: right half pins, enables
+  `&right_encoder`, switches the encoder pins from NFC to GPIO, and shifts its
+  columns with `col-offset = <6>` so both halves map into one matrix. ZMK ships
+  its own `splitkb_aurora_sofle_right` (and `_left`), and the build uses ZMK's
+  copy when the names match, so this one needs its own name.
 - `splitkb_aurora_sofle_dongle_pro_micro.overlay`: the dongle. Uses a mock kscan
   (it has no keys), defines the full matrix transform, and the **128x64 OLED**.
 - `boards/nice_nano_v2.overlay`: the WS2812 underglow LED strip wiring for the
@@ -255,7 +257,8 @@ input listener on the dongle (see the ZMK pointing docs). The parts:
    the trackpad node (I2C Option A or SPI Option B) and the `zmk,input-listener`.
    That overlay is only built in the dongle setup. In the 2-half setup, copy
    the block into `splitkb_aurora_sofle_left.overlay` instead. If your trackpad
-   is on the right half, move it into `splitkb_aurora_sofle_right.overlay`.
+   is on the right half, move it into
+   `splitkb_aurora_sofle_right_peripheral.overlay`.
 3. `config/splitkb_aurora_sofle.conf`: the options in the Cirque trackpad block.
 
 Before it will build you must replace the placeholder pins (`pro_micro N`,
